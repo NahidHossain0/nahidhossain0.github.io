@@ -844,8 +844,11 @@ $("#fMsg").value = guide();
 $("#cf").addEventListener("submit", e => {
   e.preventDefault();
   if($("#fHp").value) return;
-  const n = $("#fName").value.trim(), m = $("#fMail").value.trim(), t = $("#fMsg").value.trim();
-  const err = !n ? "Please add your name." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) ? "Please add a valid email." : t.length < 20 ? "Please write a little more." : "";
+  const n = $("#fName").value.trim(), m = $("#fMail").value.trim();
+  /* drop template prompts the visitor left empty, and the mission line (sent separately) */
+  const t = $("#fMsg").value.split("\n").filter(l => !/^\s*\/\/[^:]*:\s*$/.test(l) && !/^Mission: /.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const said = t.split("\n").map(l => l.replace(/^\s*\/\/[^:]*:\s*/, "")).join(" ").replace(/\s+/g, " ").trim();
+  const err = !n ? "Please add your name." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) ? "Please add a valid email." : said.length < 20 ? "Please tell me a bit more: who you are and what you need." : "";
   $("#fErr").textContent = err;
   if(err){ $("#fOut").classList.remove("on"); return; }
   const body = `Hi Nahid,\n\n${t}\n\n— ${n} (${m})`;
