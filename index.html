@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nahid Hossain QA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  personal site, playful editorial, same structure as the reference (index / work / case / contact)
+   IDEA   every release has two sides: the spec (what was promised, paper) and the test run (what shipped, terminal)
+   PICTURE split hero: spec sheet on paper vs. live test run on night, a magnifier straddling the seam
+   COLOUR paper #f3efe6, ink #16130f, night #0e1116, fail red #e3361f, pass green #2fbf71
+   TYPE   Archivo 800/900 display + Archivo text, JetBrains Mono for code bits
+   LAYOUT hero split 50/50 (stacked on phone), numbered sections, sideways rails, mission board, contact form */
+:root{color-scheme:light dark;--paper:#f3efe6;--paper2:#e7e1d3;--ink:#16130f;--muted:#6b6458;--night:#0e1116;--night2:#171c24;--nink:#eef0f3;--nmuted:#98a1b0;--red:#e3361f;--red2:#c22711;--green:#2fbf71;--bg:light-dark(var(--paper),var(--night));--fg:light-dark(var(--ink),var(--nink));--sub:light-dark(var(--muted),var(--nmuted));--card:light-dark(#fffcf6,#161b23);--line:light-dark(#d8d0c1,#2a323e);--deep:light-dark(#0e1116,#171d27);--deep2:light-dark(#171c24,#202835);--dline:light-dark(#2a323e,#323c4b);--soft:light-dark(var(--paper2),#121720)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,svg{max-width:100%}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+h1,h2,h3{font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,52px)}
+h3{font-size:22px;font-weight:800}
+p{margin:0 0 14px;max-width:66ch}
+.lab{display:flex;align-items:center;gap:10px;font:600 13px "JetBrains Mono",monospace;color:var(--sub);margin-bottom:18px}
+.lab b{color:var(--red);font-weight:600}
+.skip{position:absolute;left:-999px;top:8px;background:var(--red);color:#fff;padding:10px 14px;z-index:60;border-radius:6px}
+.skip:focus{left:12px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+/* header */
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;line-height:.9;letter-spacing:-.01em}
+.logo .cr{font-size:12px;font-weight:700;color:var(--red);margin-left:3px;vertical-align:super;line-height:0}
+.logo small{display:block;font-weight:700;color:var(--red);font-size:12px;letter-spacing:.02em}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{text-decoration:none;font-weight:700;font-size:14px;padding:10px 12px;border-radius:8px;display:flex;gap:6px;align-items:baseline}
+.nav a span{font:600 11px "JetBrains Mono",monospace;color:var(--sub)}
+.nav a[aria-current=page]{background:var(--fg);color:var(--bg)}
+.nav a[aria-current=page] span{color:var(--bg);opacity:.7}
+.meta{display:flex;align-items:center;gap:12px;font:600 12px "JetBrains Mono",monospace;color:var(--sub);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 25%,transparent)}
+.tog{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.tog button{all:unset;cursor:pointer;font:700 12px Archivo,sans-serif;padding:7px 12px;border-radius:999px;min-height:20px}
+.tog button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.bar{position:fixed;top:0;left:0;height:3px;background:var(--red);z-index:50;width:0}
+@media(max-width:820px){.meta .clock{display:none}}
+@media(max-width:600px){.top{flex-wrap:wrap;gap:8px}.nav{order:3;width:100%;margin:0;justify-content:space-between}.meta{margin-left:auto}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-size:15px;font-family:inherit}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:transparent;color:var(--fg);border:2px solid var(--fg)}
+.btn.ghost:hover{background:var(--fg);color:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px "JetBrains Mono",monospace;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:min(calc(100svh - 64px),860px);position:relative;overflow:hidden}
+.side{position:relative;display:flex;flex-direction:column;padding:clamp(28px,4vw,56px) max(4vw,16px) 120px}
+.side.spec{background:var(--paper);color:var(--ink)}
+.side.test{background:var(--night);color:var(--nink)}
+.side.test{background-image:radial-gradient(circle at 1px 1px,#ffffff10 1px,transparent 0);background-size:26px 26px}
+.big{font-size:clamp(30px,4.4vw,62px);font-weight:900;letter-spacing:-.025em;line-height:1;text-transform:uppercase}
+.side.spec .big em{color:var(--red);font-style:normal}
+.side.test .big em{color:var(--green);font-style:normal}
+.side.test .big{text-align:right}
+.illo{flex:1;display:flex;align-items:center;justify-content:center;margin-top:24px}
+.illo svg{width:min(100%,460px);height:auto}
+.seam{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
+.vs{pointer-events:auto;display:flex;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:999px;box-shadow:6px 6px 0 var(--ink);font-weight:900;font-size:clamp(18px,2.2vw,28px);text-transform:uppercase}
+.vs span{padding:10px clamp(14px,2vw,26px)}
+.vs .a{color:var(--red)}
+.vs .b{background:var(--night);color:var(--green);border-radius:0 999px 999px 0}
+.vs i{width:50px;height:50px;flex:none;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:50%;font:800 14px Archivo;font-style:normal;margin:-6px 0}
+.down{pointer-events:auto}
+.intro{position:absolute;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;font-size:15px}
+.intro div{padding:18px max(4vw,16px)}
+.intro .l{color:var(--muted)}
+.intro .r{color:var(--nmuted);text-align:right}
+.intro strong{color:var(--ink)}
+.intro .r strong{color:var(--nink)}
+.term-lines tspan{opacity:0;animation:tl .3s forwards}
+@keyframes tl{to{opacity:1}}
+.mag{transform-origin:50% 50%;animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-6deg) translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.mag{animation:none}.term-lines tspan{animation:none;opacity:1}html{scroll-behavior:auto}}
+/* scroll story */
+.story{position:relative;height:300vh}
+.story .hero{position:sticky;top:var(--hh,64px);height:calc(100svh - var(--hh,64px));min-height:0}
+.story .illo,.story .big,.seam,.intro{will-change:transform,opacity}
+.char{position:absolute;left:50%;bottom:0;width:min(36vw,400px);z-index:4;transform:translate(-50%,110%)}
+.char svg{display:block;width:100%;height:auto}
+.cap{position:absolute;left:0;right:0;top:7%;z-index:7;text-align:center;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;font-size:clamp(28px,4.2vw,58px);line-height:1;color:#fff;mix-blend-mode:difference;opacity:0;pointer-events:none;padding:0 16px}
+.cap em{font-style:normal}
+.tag{position:absolute;left:50%;top:calc(7% + clamp(44px,5.4vw,74px));transform:translateX(-50%);z-index:8;background:var(--paper);color:var(--ink);border:2px solid var(--ink);font:600 12px "JetBrains Mono",monospace;padding:8px 14px;white-space:nowrap;opacity:0}
+.skipstory{position:absolute;right:max(4vw,16px);bottom:64px;z-index:9;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #98a1b0;color:var(--nink);background:#0e1116cc;font:600 12px "JetBrains Mono",monospace;text-decoration:none}
+.skipstory:hover{border-color:var(--green);color:var(--green)}
+@media(prefers-reduced-motion:reduce){.story{height:auto}.story .hero{position:relative;top:0;height:auto;min-height:min(calc(100svh - 64px),860px)}}
+@media(max-width:760px){.story{height:auto}.story .hero{position:relative;top:0;height:auto}.char{position:relative;left:auto;bottom:auto;width:min(86%,380px);margin:0 auto;transform:none;background:var(--night)}.cap{position:static;opacity:1;mix-blend-mode:normal;color:var(--nink);background:var(--night);padding:28px 16px 8px;font-size:30px}.cap.c2{display:none}.tag{position:static;transform:none;opacity:1;justify-self:center;margin:12px auto 28px}.skipstory{display:none}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;min-height:0}.side{padding-bottom:40px}.side.test .big{text-align:left}.seam{position:static;transform:none;background:linear-gradient(var(--paper) 50%,var(--night) 50%);padding:4px 16px;pointer-events:auto}.intro{position:static;grid-template-columns:1fr;background:var(--night)}.intro .l{background:var(--paper)}.intro .r{text-align:left}.illo svg{width:min(100%,380px)}}
+/* index dots */
+.dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px}
+.dots a{display:flex;align-items:center;justify-content:flex-end;gap:8px;text-decoration:none;font:600 11px "JetBrains Mono",monospace;color:var(--sub);padding:4px}
+.dots a::after{content:"";width:14px;height:2px;background:currentColor;transition:width .2s}
+.dots a.on{color:var(--red)}
+.dots a.on::after{width:30px}
+@media(max-width:1100px){.dots{display:none}}
+/* rails */
+.rhead{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.rhead p{color:var(--sub);margin:12px 0 0}
+.arrows{display:flex;gap:8px;align-items:center}
+.arrows button{width:48px;height:48px;border-radius:50%;border:2px solid var(--fg);background:transparent;color:var(--fg);font-size:20px;cursor:pointer}
+.arrows button:hover{background:var(--fg);color:var(--bg)}
+.side-hint{font:600 12px "JetBrains Mono",monospace;color:var(--sub);margin-right:8px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,330px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.card{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:6px 6px 0 var(--fg)}
+.card svg{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.card .cb{padding:14px 16px 16px}
+.card .n{font:600 12px "JetBrains Mono",monospace;color:var(--red)}
+.card h3{font-size:19px;margin:4px 0 6px}
+.card .c{font-size:14px;color:var(--sub)}
+.bench{background:var(--deep);color:var(--nink)}
+.bench .rhead p,.bench .side-hint{color:var(--nmuted)}
+.bench .arrows button{border-color:var(--nink);color:var(--nink)}
+.bench .arrows button:hover{background:var(--nink);color:var(--night)}
+.bench .lab{color:var(--nmuted)}
+.tool{scroll-snap-align:start;background:var(--deep2);border:1px solid var(--dline);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.tool .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#0b0e13;border:1px solid #2a323e}
+.tool h3{font-size:19px}
+.tool p{color:var(--nmuted);font-size:15px;margin:0}
+.tool .st{margin-top:auto;display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",monospace;color:var(--nmuted)}
+.tool .st b{color:var(--green);font-weight:600}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:stretch}
+.idcard{background:var(--deep);border:1px solid var(--dline);color:var(--nink);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:8px 8px 0 var(--red)}
+.idcard .row{display:flex;justify-content:space-between;align-items:center;font:600 12px "JetBrains Mono",monospace;color:var(--nmuted)}
+.idcard h3{font-size:30px}
+.idcard .role{color:var(--nmuted)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2a323e;border:1px solid #2a323e;border-radius:12px;overflow:hidden}
+.stats div{background:var(--deep2);padding:14px}
+.stats b{display:block;font-size:24px;font-weight:900;color:var(--nink)}
+.stats span{font-size:13px;color:var(--nmuted)}
+.bio p{font-size:17px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.two div{border-radius:14px;padding:18px;border:1px solid var(--line);background:var(--card)}
+.two div:last-child{background:var(--deep);color:var(--nink);border-color:var(--dline)}
+.two h3{font-size:18px;margin-bottom:8px}
+.two ul{margin:0;padding-left:18px;font-size:15px}
+.two div:last-child li::marker{color:var(--green)}
+.two div:first-child li::marker{color:var(--red)}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+/* record */
+.rec{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.tl{border-left:3px solid var(--fg);padding-left:24px;display:flex;flex-direction:column;gap:28px}
+.ti{position:relative}
+.ti::before{content:"";position:absolute;left:-33px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--fg)}
+.ti.now::before{background:var(--green);border-color:var(--green)}
+.when{font:600 13px "JetBrains Mono",monospace;color:var(--red);white-space:nowrap}
+.ti h3{margin:4px 0 2px}
+.org{color:var(--sub);margin-bottom:8px}
+.ti ul{margin:0;padding-left:18px;font-size:15px}
+.certs{display:flex;flex-direction:column;gap:10px;align-self:start;background:var(--deep);border:1px solid var(--dline);color:var(--nink);border-radius:16px;padding:22px}
+.certs h3{margin-bottom:6px}
+.certs a,.certs div{display:block;text-decoration:none;padding:10px 0;border-top:1px solid #2a323e}
+.certs b{display:block;font-size:16px}
+.certs span{font-size:13px;color:var(--nmuted)}
+.certs a:hover b{color:var(--green)}
+@media(max-width:820px){.rec{grid-template-columns:1fr}}
+/* missions */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.mlist{background:var(--soft);padding:clamp(20px,3vw,36px);display:flex;flex-direction:column}
+.mlist p{color:var(--sub)}
+.mlist button{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 4px;border-top:1px solid var(--line);font-weight:900;font-size:clamp(18px,2vw,24px);text-transform:uppercase;letter-spacing:-.01em;color:var(--sub)}
+.mlist button span{font:600 12px "JetBrains Mono",monospace;width:24px}
+.mlist button[aria-selected=true]{color:var(--fg)}
+.mlist button[aria-selected=true] span{color:var(--red)}
+.mlist button[aria-selected=true]::after{content:"→";margin-left:auto;color:var(--red)}
+.mlist button:focus-visible{outline:3px solid var(--red)}
+.mpanel{background:var(--deep);color:var(--nink);padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:18px}
+.mpanel .sel{display:flex;gap:10px;align-items:center;font:600 12px "JetBrains Mono",monospace;color:var(--green)}
+.mpanel h3{font-size:clamp(30px,4vw,48px);font-weight:900;text-transform:uppercase}
+.mpanel p{color:var(--nmuted);font-size:16px;margin:0}
+.mpanel .chip{background:#0b0e13;border-color:#2a323e;color:var(--nink)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini a{text-decoration:none;font-size:12px;color:var(--nmuted)}
+.mini svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #2a323e;margin-bottom:6px}
+@media(max-width:820px){.board{grid-template-columns:1fr}}
+/* finale */
+.finale{display:grid;grid-template-columns:1fr 1fr}
+.finale>div{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.finale .l{background:var(--paper);color:var(--ink)}
+.finale .r{background:var(--deep);color:var(--nink);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.finale .big{font-size:clamp(34px,5vw,64px)}
+.finale .l .big em{color:var(--red);font-style:normal}
+.finale .r a{color:var(--nink)}
+.finale .r .k{display:block;font:600 12px "JetBrains Mono",monospace;color:var(--nmuted)}
+.side.spec .illo{justify-content:flex-start}
+.side.test .illo{justify-content:flex-end}
+@media(max-width:760px){.side .illo{justify-content:center!important}}
+@media(max-width:760px){.finale{grid-template-columns:1fr}}
+/* work page */
+.whero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.whero .big{font-size:clamp(44px,7vw,96px)}
+.whero .big em{color:var(--red);font-style:normal}
+.term{background:var(--deep);color:var(--nink);border-radius:14px;padding:16px 18px;font:13px/1.7 "JetBrains Mono",monospace;overflow-x:auto;border:1px solid #2a323e}
+.term .tb{display:flex;gap:6px;margin-bottom:10px}
+.term .tb i{width:10px;height:10px;border-radius:50%;background:#3a4351}
+.term .p{color:var(--green)}
+.term .e{color:#ff8a78}
+.term .d{color:var(--nmuted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 26px}
+.filters button{font:700 14px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters .count{margin-left:auto;font:600 13px "JetBrains Mono",monospace;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px}
+.note{font-size:13px;color:var(--sub)}
+@media(max-width:760px){.whero{grid-template-columns:1fr}}
+/* case page */
+.chero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.chero .big{font-size:clamp(38px,5.6vw,76px)}
+.chero .subt{font-size:19px;color:var(--sub);margin-top:14px}
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;min-height:44px;color:var(--sub)}
+.back:hover{color:var(--red)}
+.cimg{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.cimg svg{display:block;width:100%;height:auto}
+.cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--fg);margin-top:28px}
+.cstats div{padding:14px 12px 0 0}
+.cstats b{display:block;font-size:clamp(24px,3vw,36px);font-weight:900;white-space:nowrap}
+.cstats span{font-size:14px;color:var(--sub)}
+.over{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.over p{font-size:18px}
+dl.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15px;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);align-self:start}
+dl.facts dt{font:600 12px "JetBrains Mono",monospace;color:var(--sub);padding-top:3px}
+dl.facts dd{margin:0}
+.specband{background:var(--paper);color:var(--ink)}
+.specband .lab{color:var(--muted)}
+.spec2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.reqs{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.reqs li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #d8d0c1;font-size:17px}
+.reqs li b{font:600 12px "JetBrains Mono",monospace;color:var(--red);padding-top:4px;white-space:nowrap}
+.testband{background:var(--deep);color:var(--nink)}
+.testband .lab{color:var(--nmuted)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:28px}
+.mod{background:var(--deep2);border:1px solid var(--dline);border-radius:14px;padding:18px}
+.mod .n{font:600 12px "JetBrains Mono",monospace;color:var(--green)}
+.mod h3{font-size:19px;margin:6px 0 10px}
+.mod ul{margin:0;padding-left:18px;color:#c9ced8;font-size:15px}
+.mod li::marker{content:"✓  ";color:var(--green)}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;align-items:center}
+.qrow .chip{background:#0b0e13;border-color:#2a323e;color:var(--nink)}
+.next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:760px){.chero,.over,.spec2,.next{grid-template-columns:1fr}}
+@media(max-width:420px){.cstats{grid-template-columns:1fr 1fr}}
+/* contact */
+.chead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.chead .big{font-size:clamp(44px,7vw,96px)}
+.chead .big em{color:var(--red);font-style:normal}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.mcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.mcard:hover{border-color:var(--fg)}
+.mcard[aria-pressed=true]{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.mcard .n{font:600 12px "JetBrains Mono",monospace;color:var(--red)}
+.mcard h3{font-size:20px}
+.mcard p{font-size:15px;color:var(--sub);margin:0}
+.mcard:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.cform{display:grid;grid-template-columns:minmax(0,760px);gap:clamp(24px,4vw,56px);align-items:start}
+form{display:flex;flex-direction:column;gap:18px}
+label{font-weight:800;font-size:15px;display:block;margin-bottom:6px}
+label small{font-weight:500;color:var(--sub)}
+input,textarea{width:100%;font:16px Archivo,sans-serif;padding:14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+input:focus,textarea:focus{border-color:var(--fg);outline:none}
+textarea{min-height:220px;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.6}
+.hp{position:absolute;left:-5000px}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.out{display:none;border:2px solid var(--green);border-radius:14px;padding:18px;background:var(--card)}
+.out.on{display:block}
+.out pre{white-space:pre-wrap;font:13px/1.6 "JetBrains Mono",monospace;background:var(--soft);padding:12px;border-radius:8px;margin:10px 0}
+.info{display:flex;flex-direction:column;gap:14px}
+.info div{border-top:2px solid var(--fg);padding-top:10px}
+.info span{display:block;font:600 12px "JetBrains Mono",monospace;color:var(--sub)}
+.info a,.info b{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+@media(max-width:760px){.chead,.cform{grid-template-columns:1fr}}
+/* footer */
+footer{background:var(--deep);color:var(--nink);padding:clamp(40px,6vw,72px) max(5vw,16px) 28px;border-top:4px solid var(--red)}
+.fgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+footer h2{font-size:clamp(28px,4vw,44px)}
+footer a{color:var(--nink)}
+footer .k{display:block;font:600 12px "JetBrains Mono",monospace;color:var(--nmuted);margin-bottom:6px}
+.fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:18px;border-top:1px solid #2a323e;font-size:14px;color:var(--nmuted)}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skiplink">Skip to content</a>
+<div class="bar" id="bar"></div>
+
+<header class="top">
+  <a class="logo" href="#index" aria-label="Nahid Hossain, home">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="12" fill="none" stroke="currentColor" stroke-width="4"/><path d="M26 26l10 10" stroke="#e3361f" stroke-width="5" stroke-linecap="round"/><path d="M11 17l4 4 8-8" fill="none" stroke="#2fbf71" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>NAHID<br>HOSSAIN<sup class="cr" aria-label="copyright">©</sup><small>QA ENGINEER</small></span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#index" data-nav="index"><span>01</span>Index</a>
+    <a href="#work" data-nav="work"><span>02</span>Work</a>
+    <a href="#contact" data-nav="contact"><span>03</span>Contact</a>
+  </nav>
+  <div class="meta">
+    <span class="clock"><span class="dot"></span>Dhaka <span id="clock">--:--</span></span>
+    <span id="pct" aria-hidden="true">0%</span>
+    <div class="tog" role="group" aria-label="Page theme">
+      <button type="button" id="tSpec" aria-pressed="false">Build</button>
+      <button type="button" id="tTest" aria-pressed="false">Test</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= INDEX ================= -->
+<div data-view="index">
+  <section class="story" id="story" aria-labelledby="h1"><div class="hero">
+    <h1 id="h1" class="skip">Nahid Hossain, Senior QA Engineer in Dhaka</h1>
+    <div class="side spec">
+      <div class="big">I build<br>the <em>product.</em></div>
+      <div class="illo">
+        <svg viewBox="0 0 460 380" role="img" aria-label="A code editor with a passing build and a phone preview of the app">
+          <rect x="34" y="36" width="300" height="320" rx="10" fill="#d8d0c1"/>
+          <rect x="24" y="24" width="300" height="320" rx="10" fill="#fffcf6" stroke="#16130f" stroke-width="3"/>
+          <rect x="24" y="24" width="300" height="40" rx="10" fill="#16130f"/><rect x="24" y="50" width="300" height="14" fill="#16130f"/>
+          <circle cx="44" cy="44" r="5" fill="#e3361f"/><circle cx="60" cy="44" r="5" fill="#ffb547"/><circle cx="76" cy="44" r="5" fill="#2fbf71"/>
+          <rect x="96" y="32" width="84" height="32" rx="6" fill="#fffcf6"/>
+          <text x="138" y="53" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" fill="#16130f">reset.js</text>
+          <g font-family="JetBrains Mono,monospace" font-size="12.5">
+            <g fill="#a39a8b"><text x="38" y="96">1</text><text x="38" y="120">2</text><text x="38" y="144">3</text><text x="38" y="168">4</text><text x="38" y="192">5</text><text x="38" y="216">6</text><text x="38" y="240">7</text><text x="38" y="270">8</text></g>
+            <text x="58" y="96"><tspan fill="#e3361f">async function</tspan><tspan fill="#16130f"> reset(email) {</tspan></text>
+            <text x="76" y="120"><tspan fill="#e3361f">const</tspan><tspan fill="#16130f"> u = </tspan><tspan fill="#e3361f">await</tspan><tspan fill="#16130f"> find(email);</tspan></text>
+            <text x="76" y="144"><tspan fill="#e3361f">if</tspan><tspan fill="#16130f"> (!u) </tspan><tspan fill="#e3361f">throw</tspan><tspan fill="#16130f"> NotFound();</tspan></text>
+            <text x="76" y="168"><tspan fill="#e3361f">const</tspan><tspan fill="#16130f"> link = sign(u, </tspan><tspan fill="#1f8f55">'30m'</tspan><tspan fill="#16130f">);</tspan></text>
+            <text x="76" y="192"><tspan fill="#e3361f">await</tspan><tspan fill="#16130f"> send(email, link);</tspan></text>
+            <text x="76" y="216"><tspan fill="#e3361f">return</tspan><tspan fill="#16130f"> { sent: </tspan><tspan fill="#e3361f">true</tspan><tspan fill="#16130f"> };</tspan></text>
+            <text x="58" y="240" fill="#16130f">}</text>
+            <text x="58" y="270" fill="#8a8275">// built it. now break it.</text>
+          </g>
+          <rect x="24" y="300" width="300" height="44" fill="#e7e1d3"/><rect x="24" y="330" width="300" height="14" rx="0" fill="#e7e1d3"/>
+          <circle cx="46" cy="322" r="9" fill="#2fbf71"/><path d="M41 322l4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none"/>
+          <text x="64" y="327" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" fill="#16130f">build passed · 2.1s</text>
+          <g transform="translate(300 120)">
+            <rect x="8" y="8" width="130" height="236" rx="20" fill="#16130f" opacity=".18"/>
+            <rect width="130" height="236" rx="20" fill="#16130f"/>
+            <rect x="8" y="10" width="114" height="216" rx="14" fill="#fffcf6"/>
+            <rect x="8" y="10" width="114" height="40" rx="14" fill="#e3361f"/><rect x="8" y="36" width="114" height="14" fill="#e3361f"/>
+            <rect x="20" y="66" width="90" height="26" rx="6" fill="none" stroke="#16130f" stroke-width="2"/>
+            <rect x="20" y="102" width="90" height="26" rx="6" fill="none" stroke="#e3361f" stroke-width="2" stroke-dasharray="4 3"/>
+            <rect x="20" y="142" width="90" height="30" rx="15" fill="#16130f"/>
+            <text x="65" y="162" text-anchor="middle" font-family="Archivo,sans-serif" font-size="11" font-weight="800" fill="#fff">RESET</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="side test">
+      <div class="big">Then I try to<br><em>break it.</em></div>
+      <div class="illo">
+        <svg viewBox="0 0 460 380" role="img" aria-label="A terminal running a test suite with passes, gaps and a logged bug">
+          <rect x="36" y="24" width="400" height="250" rx="12" fill="#171c24" stroke="#2a323e" stroke-width="2"/>
+          <circle cx="58" cy="44" r="5" fill="#3a4351"/><circle cx="76" cy="44" r="5" fill="#3a4351"/><circle cx="94" cy="44" r="5" fill="#3a4351"/>
+          <g class="term-lines" font-family="JetBrains Mono,monospace" font-size="14">
+            <text x="56" y="84"><tspan fill="#98a1b0" style="animation-delay:.2s">$ run suite --module auth</tspan></text>
+            <text x="56" y="110"><tspan fill="#2fbf71" style="animation-delay:.7s">✓ 52 stories traced</tspan></text>
+            <text x="56" y="136"><tspan fill="#2fbf71" style="animation-delay:1.1s">✓ 118 passed</tspan></text>
+            <text x="56" y="162"><tspan fill="#ff8a78" style="animation-delay:1.5s">✗ 3 gaps · 2 mismatches</tspan></text>
+            <text x="56" y="194"><tspan fill="#98a1b0" style="animation-delay:2s">$ log bug --severity high</tspan></text>
+            <text x="56" y="220"><tspan fill="#eef0f3" style="animation-delay:2.5s">BUG-214 created</tspan></text>
+            <rect x="56" y="234" width="10" height="18" fill="#2fbf71"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
+          </g>
+          <g transform="translate(60 296)">
+            <text x="0" y="0" font-family="JetBrains Mono,monospace" font-size="11" fill="#98a1b0">LAST RUN</text>
+            <rect x="0" y="12" width="340" height="14" rx="7" fill="#2a323e"/>
+            <rect x="0" y="12" width="300" height="14" rx="7" fill="#2fbf71"/>
+            <rect x="300" y="12" width="26" height="14" fill="#e3361f"/>
+            <text x="0" y="50" font-family="JetBrains Mono,monospace" font-size="12" fill="#eef0f3">118 pass</text>
+            <text x="340" y="50" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#ff8a78">5 open</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="seam">
+      <div class="vs" aria-hidden="true"><span class="a">Build</span><i>vs</i><span class="b">Test</span></div>
+      <svg class="mag" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="50" cy="50" r="36" fill="#ffffff22" stroke="#16130f" stroke-width="8"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="#fffcf6" stroke-width="2" stroke-dasharray="40 200" transform="rotate(200 50 50)"/>
+        <path d="M76 76l30 30" stroke="#16130f" stroke-width="14" stroke-linecap="round"/><path d="M80 80l24 24" stroke="#e3361f" stroke-width="8" stroke-linecap="round"/>
+        <g transform="translate(50 52)"><ellipse rx="10" ry="13" fill="#e3361f"/><circle cy="-15" r="6" fill="#16130f"/><path d="M-10-4h-9M10-4h9M-10 6h-9M10 6h9M-4-20l-5-6M4-20l5-6" stroke="#16130f" stroke-width="3" stroke-linecap="round"/></g>
+      </svg>
+      <a class="btn down" href="#lab">Scroll down ↓</a>
+    </div>
+    <div class="intro">
+      <div class="l"><strong>Nahid Hossain</strong>, Senior QA Engineer in Dhaka.</div>
+      <div class="r">I build software, and I test it. <strong>Both sides.</strong></div>
+    </div>
+    <div class="cap c2" aria-hidden="true">Most testers see <em>one side.</em></div>
+    <div class="cap c3">This one works <em>both.</em></div>
+    <div class="char" id="char">
+      <svg viewBox="0 0 400 480" role="img" aria-label="Cartoon of Nahid in a charcoal hoodie with green drawstrings, smiling with a full beard; a magnifier reveals a test view with bugs and passing checks">
+        <defs>
+          <clipPath id="lensClip"><circle id="lensC" cx="200" cy="232" r="76"/></clipPath>
+          <pattern id="xg" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#2fbf71" stroke-opacity=".16"/></pattern>
+        </defs>
+        <ellipse cx="200" cy="476" rx="150" ry="10" fill="#000" opacity=".18"/>
+        <g id="specMan">
+          <path d="M64 480C64 400 112 348 200 348S336 400 336 480Z" fill="#2a2f38" stroke="#5b6472" stroke-width="4"/>
+          <path d="M200 348c-52 0-90 20-112 52l24 80H64C64 400 112 348 200 348z" fill="#1f232b"/>
+          <rect x="132" y="436" width="136" height="44" rx="14" fill="#1f232b"/>
+          <path d="M88 336C70 232 104 108 200 104S330 232 312 336C290 368 250 378 200 378S110 368 88 336Z" fill="#2a2f38" stroke="#5b6472" stroke-width="4"/>
+          <path d="M104 320C92 236 120 132 200 128S308 236 296 320C278 344 244 352 200 352S122 344 104 320Z" fill="#14171c"/>
+          <path d="M120 300c-6-40 2-110 40-140" stroke="#3a414d" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="200" cy="240" rx="76" ry="88" fill="#dca877"/>
+          <path d="M124 214c0-50 30-70 76-70s76 20 76 70c-12-24-34-36-76-36s-64 12-76 36z" fill="#16130f"/>
+          <path d="M150 166c14-14 36-20 58-16-14 6-22 14-24 24z" fill="#2b2520"/>
+          <path d="M148 212q22-12 42-2M210 210q20-10 42 2" stroke="#16130f" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <ellipse cx="170" cy="232" rx="12" ry="8" fill="#fffcf6"/><ellipse cx="230" cy="232" rx="12" ry="8" fill="#fffcf6"/>
+          <circle cx="172" cy="232" r="6" fill="#2b1d14"/><circle cx="232" cy="232" r="6" fill="#2b1d14"/>
+          <circle cx="174" cy="230" r="2" fill="#fff"/><circle cx="234" cy="230" r="2" fill="#fff"/>
+          <path d="M200 238c-4 14-8 22-12 26 8 4 16 4 24 0" stroke="#b07a4c" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="146" cy="262" rx="12" ry="7" fill="#e58f74" opacity=".45"/><ellipse cx="254" cy="262" rx="12" ry="7" fill="#e58f74" opacity=".45"/>
+          <path d="M126 240c0 70 34 104 74 104s74-34 74-104c-6 30-22 46-38 50-8-14-20-20-36-20s-28 6-36 20c-16-4-32-20-38-50z" fill="#1d1813"/>
+          <path d="M172 286c8-8 18-11 28-11s20 3 28 11c-8-2-18-3-28-3s-20 1-28 3z" fill="#1d1813"/>
+          <path d="M176 290q24 22 48 0z" fill="#fffcf6" stroke="#7a2e22" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M184 292h32" stroke="#e7e1d3" stroke-width="2"/>
+          <path d="M176 352c-4 30-2 52 2 70M224 352c4 30 2 52-2 70" stroke="#2fbf71" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect x="172" y="420" width="10" height="16" rx="3" fill="#eef0f3"/><rect x="218" y="420" width="10" height="16" rx="3" fill="#eef0f3"/>
+          <g transform="translate(252 392)"><circle r="16" fill="none" stroke="#2fbf71" stroke-width="5"/><path d="M11 11l12 12" stroke="#2fbf71" stroke-width="6" stroke-linecap="round"/><text x="0" y="5" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="13" fill="#eef0f3">QA</text></g>
+        </g>
+        <g clip-path="url(#lensClip)" id="xray">
+          <rect width="400" height="480" fill="#0e1116"/><rect width="400" height="480" fill="url(#xg)"/>
+          <g fill="none" stroke="#2fbf71" stroke-width="3">
+            <path d="M64 480C64 400 112 348 200 348S336 400 336 480"/>
+            <path d="M88 336C70 232 104 108 200 104S330 232 312 336C290 368 250 378 200 378S110 368 88 336Z" stroke-dasharray="7 5"/>
+            <ellipse cx="200" cy="240" rx="76" ry="88"/>
+            <path d="M124 214c0-50 30-70 76-70s76 20 76 70c-12-24-34-36-76-36s-64 12-76 36z"/>
+            <path d="M148 212q22-12 42-2M210 210q20-10 42 2"/>
+            <ellipse cx="170" cy="232" rx="12" ry="8"/><ellipse cx="230" cy="232" rx="12" ry="8"/>
+            <path d="M126 240c0 70 34 104 74 104s74-34 74-104c-6 30-22 46-38 50-8-14-20-20-36-20s-28 6-36 20c-16-4-32-20-38-50z" stroke-dasharray="4 4"/>
+            <path d="M176 290q24 22 48 0z"/>
+            <path d="M176 352c-4 30-2 52 2 70M224 352c4 30 2 52-2 70"/>
+            <circle cx="252" cy="392" r="16"/>
+          </g>
+          <circle cx="172" cy="232" r="6" fill="#2fbf71"/><circle cx="232" cy="232" r="6" fill="#2fbf71"/>
+          <g font-family="JetBrains Mono,monospace" font-size="12" fill="#2fbf71">
+            <text x="156" y="196">assert(build)</text><text x="238" y="418" font-size="11">PASS</text>
+            <text x="84" y="398">✓ 118 pass</text><text x="226" y="372" fill="#ff8a78">✗ BUG-214</text>
+          </g>
+          <g transform="translate(150 430)"><ellipse rx="10" ry="13" fill="#e3361f"/><circle cy="-15" r="6" fill="#eef0f3"/><path d="M-10-4h-8M10-4h8M-10 6h-8M10 6h8" stroke="#eef0f3" stroke-width="3" stroke-linecap="round"/></g>
+          <g transform="translate(300 450)"><ellipse rx="7" ry="9" fill="#e3361f"/><circle cy="-11" r="4" fill="#eef0f3"/></g>
+        </g>
+        <g id="lensG" opacity="0">
+          <circle id="lensRing" cx="200" cy="232" r="76" fill="none" stroke="#16130f" stroke-width="12"/>
+          <circle id="lensShine" cx="200" cy="232" r="70" fill="none" stroke="#fffcf6" stroke-width="2" stroke-dasharray="44 400"/>
+          <path id="lensH1" d="" stroke="#16130f" stroke-width="22" stroke-linecap="round"/>
+          <path id="lensH2" d="" stroke="#e3361f" stroke-width="12" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="tag" id="ctag">NAHID HOSSAIN · SENIOR QA · DHAKA</div>
+    <a class="skipstory" href="#lab" id="skipStory">Skip the story ›</a>
+  </div></section>
+
+  <nav class="dots" aria-label="Sections">
+    <a href="#lab" data-sec="lab">01</a><a href="#bench" data-sec="bench">02</a><a href="#about" data-sec="about">03</a><a href="#record" data-sec="record">04</a><a href="#missions" data-sec="missions">05</a><a href="#hello" data-sec="hello">06</a>
+  </nav>
+
+  <section class="band" id="lab">
+    <div class="wrap">
+      <div class="rhead">
+        <div><div class="lab"><b>01</b> The lab</div><h2>Things I've built, and things I've broken.</h2></div>
+        <div class="arrows"><button type="button" data-rail="labRail" data-d="-1" aria-label="Previous cases">←</button><button type="button" data-rail="labRail" data-d="1" aria-label="Next cases">→</button></div>
+      </div>
+      <div class="rail" id="labRail" tabindex="0" aria-label="Case studies"></div>
+      <a class="btn ghost" href="#work">See all work</a>
+    </div>
+  </section>
+
+  <section class="band bench" id="bench">
+    <div class="wrap">
+      <div class="rhead">
+        <div><div class="lab"><b>02</b> The bench</div><h2>Tools from both sides of the release.</h2></div>
+        <div class="arrows"><button type="button" data-rail="benchRail" data-d="-1" aria-label="Previous tools">←</button><button type="button" data-rail="benchRail" data-d="1" aria-label="Next tools">→</button></div>
+      </div>
+      <div class="rail" id="benchRail" tabindex="0" aria-label="Toolkit"></div>
+    </div>
+  </section>
+
+  <section class="band" id="about">
+    <div class="wrap">
+      <div class="lab"><b>03</b> Who's testing</div>
+      <div class="about">
+        <div class="idcard">
+          <div class="row"><span>QA-ID 0001</span><span id="openTag">Senior QA Engineer</span></div>
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <rect width="300" height="150" rx="12" fill="#171c24"/>
+            <path d="M150 0v150" stroke="#2a323e" stroke-dasharray="4 4"/>
+            <circle cx="150" cy="75" r="46" fill="#f3efe6"/>
+            <path d="M150 29a46 46 0 0 1 0 92z" fill="#0e1116"/>
+            <text x="132" y="88" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="36" fill="#16130f">N</text>
+            <text x="168" y="88" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="36" fill="#2fbf71">H</text>
+            <circle cx="150" cy="75" r="46" fill="none" stroke="#e3361f" stroke-width="5"/>
+            <path d="M184 109l22 22" stroke="#e3361f" stroke-width="9" stroke-linecap="round"/>
+            <g font-family="JetBrains Mono,monospace" font-size="11" fill="#98a1b0"><text x="20" y="40">BUILD</text><text x="280" y="40" text-anchor="end">TEST</text></g>
+          </svg>
+          <div><h3>Nahid Hossain</h3><div class="role">Senior QA Engineer · Dhaka</div></div>
+          <div class="stats">
+            <div><b>5+ yrs</b><span>testing desktop, web and mobile</span></div>
+            <div><b>ISTQB®</b><span>CTFL certified since 2022</span></div>
+            <div><b>CI/CD</b><span>tests in GitHub Actions</span></div>
+            <div><b>UTC+6</b><span>Dhaka, Bangladesh</span></div>
+          </div>
+        </div>
+        <div class="bio">
+          <h2>Builder first. Tester always.</h2>
+          <p style="margin-top:18px;font-size:19px;font-weight:700">I don't only test software, I build it too: Android apps, desktop tools, and the automation frameworks that test them. Knowing how a feature is put together tells me where it is most likely to break, so my testing goes deeper than the screen.</p>
+          <p>I'm Nahid, a Senior SQA Engineer in Dhaka with more than five years of hands-on testing across desktop, web and mobile. I lead end-to-end manual QA on client projects, maintain Selenium and Cypress automation with Python, wire suites into GitHub Actions, and load-test with JMeter.</p>
+          <p>Lately I specialise in AI products: benchmarking LLM outputs across input types, checking what generated requirements, test cases and scripts actually cover, and proving parity when an app moves to a new platform. I also mentor junior QA engineers through reviews and knowledge-sharing sessions.</p>
+          <div class="two">
+            <div><h3>On the build side</h3><ul><li>Android apps and desktop tools</li><li>Cypress and Selenium frameworks</li><li>CI/CD pipelines in GitHub Actions</li><li>Local AI stacks in Docker</li></ul></div>
+            <div><h3>On the test side</h3><ul><li>Test strategy and shift-left reviews</li><li>Functional, regression, exploratory</li><li>JMeter performance and Postman API tests</li><li>Benchmarking LLM outputs</li></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="record" style="padding-top:0">
+    <div class="wrap">
+      <div class="lab"><b>04</b> Track record</div>
+      <h2 style="margin-bottom:26px">Where the hours went.</h2>
+      <div class="rec">
+        <div class="tl">
+          <div class="ti now"><span class="when">06/2024 – now</span><h3>Senior SQA Engineer</h3><div class="org">Dhaka, Bangladesh</div><ul><li>Lead end-to-end manual QA across client projects under tight deadlines</li><li>Bring AI techniques into QA: test case optimisation, anomaly detection, predictive analytics</li><li>Maintain Selenium and Cypress frameworks with Python; reusable test libraries in GitHub Actions pipelines</li><li>Shift-left testing, risk-based plans and acceptance criteria with dev, DevOps and product</li><li>Load testing with JMeter, REST API testing with Postman</li><li>Mentor junior QA engineers through reviews and training</li></ul></div>
+          <div class="ti"><span class="when">08/2021 – 05/2024</span><h3>SQA Engineer</h3><div class="org">Dhaka, Bangladesh</div><ul><li>Functional, regression, smoke and exploratory test cases</li><li>Selenium scripts integrated with CI pipelines</li><li>Defects reported, tracked and verified in Jira</li><li>Test plans, test cases and QA reports</li></ul></div>
+        </div>
+        <div class="certs">
+          <h3>Certifications</h3>
+          <div><b>ISTQB® Certified Tester, Foundation Level</b><span>iSQI Group · Jun 2022</span></div>
+          <div><b>Prompt Engineering for ChatGPT</b><span>Course completion</span></div>
+          <div><b>Introduction to Cybersecurity</b><span>Cisco · Apr 2020</span></div>
+          <div><b>Java Certification</b><span>NASSCOM IT-ITES Sector Skill Council, George Washington University</span></div>
+          <div><b>Crash Course on Python</b><span>Google, via Coursera</span></div>
+          <div><b>Programming in C#: C# Fundamentals</b><span>Coursera · Jul 2020</span></div>
+          <div><b>Fundamentals of Digital Marketing</b><span>Google Digital Garage · Jul 2020</span></div>
+          <div><b>Networking Academy Learn-A-Thon</b><span>Cisco · 2020</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="missions" style="padding-top:0">
+    <div class="wrap">
+      <div class="lab"><b>05</b> Missions</div>
+      <div class="board">
+        <div class="mlist">
+          <h2>Choose your mission.</h2>
+          <div style="height:22px"></div>
+          <div role="tablist" aria-label="Missions" id="mTabs"></div>
+        </div>
+        <div class="mpanel" id="mPanel" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="finale" id="hello">
+    <div class="l"><div class="lab" style="color:var(--muted)"><b>06</b> Hello</div><div class="big">Let's ship it<br>without <em>surprises.</em></div><p style="margin-top:20px;color:var(--muted)">Hiring for QA, or need a second pair of eyes on a release?</p><a class="btn" href="#contact">Start a conversation</a></div>
+    <div class="r">
+      <div id="finEmail" hidden><span class="k">Email</span><span class="em"></span></div>
+      <div><span class="k">Based in</span>Dhaka, Bangladesh</div>
+      <div><span class="k">Working with</span>Teams in Bangladesh, Japan and beyond</div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= WORK ================= -->
+<div data-view="work" hidden>
+  <section class="band">
+    <div class="wrap whero">
+      <div><div class="lab"><b>01</b> Selected work</div><div class="big">Built it.<br>Then <em>broke it.</em></div></div>
+      <div class="term" aria-label="Terminal listing of all case studies"><div class="tb"><i></i><i></i><i></i></div><span class="d">$ ls ~/work</span><div id="lsOut"></div></div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="lab"><b>02</b> The cases</div>
+      <h2>Walk into any of them.</h2>
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="grid" id="workGrid"></div>
+    </div>
+  </section>
+  <section class="finale">
+    <div class="l"><div class="big">Your release<br><em>next?</em></div></div>
+    <div class="r"><p style="color:var(--nmuted)">Tell me what you're shipping and where it hurts.</p><a class="btn" href="#contact" style="align-self:flex-start">Start a conversation</a></div>
+  </section>
+</div>
+
+<!-- ================= CASE ================= -->
+<div data-view="case" hidden id="caseView"></div>
+
+<!-- ================= CONTACT ================= -->
+<div data-view="contact" hidden>
+  <section class="band">
+    <div class="wrap chead">
+      <div><div class="lab"><b>01</b> Contact</div><div class="big">Let's ship it<br><em>clean.</em></div><p style="margin-top:16px;color:var(--sub);font-size:18px">Build and test, both sides covered.</p></div>
+      <div class="term"><div class="tb"><i></i><i></i><i></i></div>
+        <div><span class="d">$ whoami</span></div><div>Nahid Hossain</div>
+        <div><span class="d">$ role</span></div><div>Senior QA Engineer</div>
+        <div><span class="d">$ status</span></div><div class="p" id="termStatus">happy to talk</div>
+        <div><span class="d">$ base</span></div><div>Dhaka, Bangladesh (UTC+6)</div>
+      </div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="lab"><b>02</b> Mission</div>
+      <h2>Choose your mission.</h2>
+      <div style="height:24px"></div>
+      <div class="mcards" id="mCards"></div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="lab"><b>03</b> Message</div>
+      <h2 style="margin-bottom:24px">Tell me what you're shipping.</h2>
+      <div class="cform">
+        <form id="cf" novalidate>
+          <div><label for="fName">Your name</label><input id="fName" autocomplete="name" required></div>
+          <div><label for="fMail">Your email</label><input id="fMail" type="email" autocomplete="email" required></div>
+          <div><label for="fMsg">Message</label><textarea id="fMsg" required></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="fHp">Leave this field empty</label><input id="fHp" tabindex="-1" autocomplete="off"></div>
+          <div class="err" id="fErr" role="alert"></div>
+          <div><button class="btn" type="submit" id="fSend">Prepare message</button></div>
+          <div class="out sent" id="fSent" role="status"><strong>✓ Message sent.</strong><p style="font-size:14px;color:var(--sub);margin:6px 0 0">Thanks. I'll reply to the email you gave.</p></div>
+          <div class="out" id="fOut">
+            <strong id="fOutT">Your message is ready.</strong>
+            <p style="font-size:14px;color:var(--sub);margin:6px 0 0" id="fOutP">Copy it and send it to the email address on my CV<span id="outMail"></span>.</p>
+            <pre id="fPre"></pre>
+            <div class="chips"><button type="button" class="btn" id="fCopy">Copy message</button><a class="btn ghost" id="fMailto" href="#" hidden>Open in email app</a></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><h2>Get in touch</h2><p style="color:var(--nmuted);margin-top:10px">Happy to talk QA, automation and release quality.</p><a class="btn" href="#contact">Contact</a></div>
+      <div><span class="k">Pages</span><a href="#index">Index</a><br><a href="#work">Work</a><br><a href="#contact">Contact</a></div>
+    </div>
+    <div class="fbot"><span>© 2026 Nahid Hossain. All rights reserved.</span><a href="#" id="toTop">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<script>
+{
+/* ===== EDIT YOUR DETAILS HERE ===== */
+const ME = {
+  email: "",          /* leave "" to hide; contact details are on the CV */
+  phone: "",
+  formKey: "",        /* Web3Forms access key: paste it here to receive form messages by email */
+  inboxUrl: "",       /* your Cloudflare Worker URL: paste it here to also get each message as a GitHub issue */             /* leave "" to hide */
+  open: false         /* true shows "Open to new roles" */
+};
+
+const CASES = [
+ {s:"cypress-cicd",t:"Cypress Automation with CI/CD",sub:"E2E, Cucumber BDD and visual-regression tests for a demo Magento store, run by GitHub Actions on every push and pull request.",cat:"Automation",y:2025,m:"pipe",client:"Open source · Magento demo store",role:"Author",repo:"https://github.com/NahidHossain0/Automation_POC",tags:["E2E","BDD","Visual regression","CI/CD"],stack:["Cypress 14 + JavaScript","@badeball Cucumber preprocessor + esbuild","Percy + cypress-image-snapshot","Mochawesome + Allure","GitHub Actions · Node 23"],stats:[["47","commits, Feb–Mar 2025"],["5","user flows covered"],["2","visual-diff modes"]],over:"A reference framework built against a public Magento demo store. The same shopper journeys are covered three ways: plain Cypress specs, Gherkin features with step definitions, and visual regression. A GitHub Actions workflow runs the suite on every push and pull request, and work merged through pull requests.",ask:"Prove a team-ready Cypress setup end to end: real shopper flows, BDD, visual checks, reports and a pipeline.",req:["Cover sign-in, registration, re-registration and cart flows","Write the key flows as Gherkin features too","Catch visual changes locally and in the cloud","Readable reports, and CI on every push and PR"],mods:[["E2E specs",["Sign-in, registration and re-registration","Add to cart, then edit and remove items","Custom commands and cypress-real-events"]],["Cucumber BDD",["Sign-in, Registration and Re-registration features","Step definitions per feature","Bundled with esbuild"]],["Visual regression",["Local baselines with cypress-image-snapshot","Percy snapshots of login and home pages"]],["Reports & CI",["Mochawesome HTML and Allure dashboards","npm scripts for Chrome runs and Allure","GitHub Actions: install, then run the feature and spec files on push/PR"]]],q:["Three test styles","Pull-request workflow","Pipeline-ready"]},
+ {s:"jmeter-cicd",t:"JMeter Performance Tests with CI/CD",sub:"Scripted JPetStore user journeys in JMeter, run by GitHub Actions with HTML dashboards saved from every run.",cat:"Performance",y:2025,m:"load",client:"Open source · JPetStore demo",role:"Author",repo:"https://github.com/NahidHossain0/JMeter_POC",tags:["Performance","Correlation","CI/CD"],stack:["Apache JMeter 5.6.2 · Java 11","4 .jmx test plans","Regular Expression Extractors","GitHub Actions · ubuntu-latest","HTML dashboards as build artifacts"],stats:[["4","test plans"],["~180 ms","mean, login journey"],["0%","errors on login and browse"]],over:"Performance tests for the public JPetStore demo. Each user journey is a JMeter plan, a GitHub Actions workflow installs JMeter and runs the plans headless on every push, pull request or manual trigger, and the HTML dashboards are uploaded as build artifacts. The plans currently run one virtual user, as a baseline before scaling up threads.",ask:"Put performance checks in the pipeline next to functional tests, with readable reports and no manual JMeter runs.",req:["Script real journeys: register, log in, browse, cart and checkout","Handle dynamic tokens so requests stay valid","Run headless from GitHub Actions","Keep a dashboard of every run"],mods:[["Journeys",["Registration and sign-in","Login through to the home page","Home page to a product category list","Product to cart, update, remove and checkout"]],["Correlation",["_sourcePage and _fp tokens extracted with regex","Re-used in the next cart request","Worked steps written up in the README"]],["Pipeline",["Runs on push, pull request or manual dispatch","Installs Java 11 and JMeter 5.6.2","Three plans run in non-GUI mode"]],["Baseline results",["Login: 17 samples, mean ~180 ms, 0% errors","Browse: 38 samples, mean ~187 ms, 0% errors","Registration: 11 samples, mean ~199 ms, 1 failed request","Excel template for performance test cases"]]],q:["Correlated","Automated","Baselined"]},
+ {s:"ai-suite-benchmark",t:"Benchmarking AI-Generated Tests",sub:"A repeatable way to score machine-written test suites against the requirements they came from.",cat:"Automation",y:2026,m:"sheet",client:"Confidential",role:"Benchmark designer",tags:["Benchmark design","Scoring","Audit trail","Reporting"],stack:["requirement documents","AI-generated test suites","scoring workbook","audit trail"],stats:[["Rubric","same criteria every run"],["NA","not fail, when out of scope"],["Evidence","behind every clean score"]],over:"When AI writes test cases, someone still has to judge them. I designed a scoring rubric that compares generated suites with their source requirements, so quality can be compared fairly from run to run.",ask:"A fair, repeatable way to judge AI-generated test suites.",req:["Score every suite on the same criteria","Make results comparable between runs","Leave an audit trail a reviewer can sign off"],mods:[["Criteria",["One rubric for coverage, correctness and clarity","Criteria the requirement doesn't cover are NA, not failures","Priority summary per area"]],["Evidence",["A perfect score needs traceable evidence","Suspiciously clean results get re-checked","Every score links back to a requirement"]],["Traceability",["Run ID for every benchmark run","Fingerprint of every input file","Reviewer sign-off block"]],["Reporting",["Side-by-side comparison of runs","Risk and improvement summary","Version history"]]],q:["Repeatable","Auditable","No silent passes"]},
+ {s:"requirements-platform-qa",t:"Sprint QA on an AI Product",sub:"Black-box feature testing, sprint by sprint, on an AI-driven web product.",cat:"Functional",y:2026,m:"doc",client:"Confidential",role:"Senior QA Engineer",tags:["Feature breakdowns","Role-based checks","Execution","Regression"],stack:["sprint test breakdowns","role-based test accounts","consolidated regression workbook","QA environment"],stats:[["P/N/E","points per feature"],["Per role","screen checks"],["1","regression set per release"]],over:"New features land every sprint. I break each one into positive, negative and edge cases, check every screen for each user role, run the cases, and keep one consolidated regression set per release.",ask:"Turn every new feature into test cases the team can run in the same sprint.",req:["Feature breakdowns in the team format","Execute sprint cases and record results","One consolidated suite per release"],mods:[["Breakdown",["Numbered positive, negative and edge points","Open questions flagged for confirmation","One block per feature for quick review"]],["Roles",["Every screen checked as admin first","Then repeated as a standard user","Permission gaps logged on their own"]],["Execution",["Results written back to the sprint file","Added cases highlighted for review"]],["Release suite",["Sprint files merged into one workbook","Numbered pre-conditions, steps and expected results"]]],q:["Black-box","Role-aware","Release-ready"]},
+ {s:"audio-backlog-traceability",t:"Recording-to-Backlog Traceability",sub:"Checking a written backlog against the conversation it came from.",cat:"Requirements",y:2026,m:"wave",client:"Confidential",role:"QA analyst",tags:["Traceability","Requirements review","Gap analysis"],stack:["requirements recording","requirements document","screenshots","product backlog"],stats:[["4","sources compared"],["3","issue types"],["1","dependency log"]],over:"Requirements often start as a recorded conversation. I traced the final backlog back to the recording, through the documents and screenshots in between, to find what was lost, changed or added on the way.",ask:"Prove the backlog says what the client actually said.",req:["The recording is the source of truth for wording","Compare every later source against it","Report only what needs action"],mods:[["Gaps",["Things said with no matching story","Each gap quoted from the transcript"]],["Mismatches",["Stories whose meaning drifted","Wording that changed between sources"]],["Extras",["Stories nobody asked for","Flagged for the product owner"]],["Dependencies",["Stories relying on missing ones","Logged separately"]]],q:["Source of truth","Issues only","Lean report"]},
+ {s:"desktop-web-parity",t:"Desktop-to-Web Parity",sub:"Proving a desktop app behaves the same after moving to the browser.",cat:"Functional",y:2026,m:"doc",client:"Confidential",role:"Senior QA Engineer",tags:["Parity","Black-box","Regression","Bug reporting"],stack:["desktop application","web rebuild","shared database","Windows · Chrome · Edge"],stats:[["2","versions compared"],["1","shared database"],["4","OS and browser combinations"]],over:"When a desktop app is rebuilt for the web, every screen has to keep its behaviour. I wrote black-box cases from the desktop version, ran them on the web build, and compared defects across builds.",ask:"Confirm every desktop feature exists on the web and behaves the same.",req:["Black-box cases written from the desktop app","Same data behind both versions","Defects compared across builds"],mods:[["Desktop baseline",["Cases written from the desktop screens","Destructive bulk actions kept out of scope"]],["Web parity",["Each case run on the web build","Feature present and behaving the same","Data checked in the shared database"]],["Build comparison",["Defects compared with an earlier build's bug log","Recurring defects called out"]],["Deliverable",["Cover page with execution summary","Pass, Fail, Blocked, WIP, N/A per case","Bug report sheet"]]],q:["Parity","Cross-browser","Data-checked"]},
+ {s:"japanese-localization",t:"Japanese Localization QA",sub:"Checking translated text wherever users see it, in the UI and in API responses.",cat:"Localization",y:2026,m:"lang",client:"Confidential",role:"QA Engineer",tags:["Localization","UI text","API text"],stack:["UI text list","backend text list","API responses","QA environment"],stats:[["2","text sources"],["5","statuses"],["0","partial passes"]],over:"When a product adds a language, its text comes from more than one place. I check each string where users actually see it, and only pass full matches.",ask:"Confirm every translated string in the places users meet it.",req:["Cover interface and backend text","Clear strings still waiting to be verified","Record where each string was found"],mods:[["Where to look",["Screens, dialogs and error states","API responses count as a source","Role-specific screens included"]],["Marking rules",["Pass only when the full string is seen","Partial sightings stay open","Location noted for a manual re-check"]]],q:["Full-string only","Source noted","Bilingual"]},
+ {s:"gherkin-dry-run",t:"Gherkin Review for Generated Automation",sub:"Reviewing BDD scenarios before generated automation scripts run.",cat:"Automation",y:2026,m:"terminal",client:"Confidential",role:"Senior QA Engineer",tags:["BDD","Gherkin","Script review"],stack:["Gherkin scenarios","generated automation scripts","dry-run approvals"],stats:[["BDD","scenario format"],["1 by 1","case approval"],["0","silent skips"]],over:"Generated automation is only as good as the scenarios behind it. I review each Given / When / Then against its requirement and approve dry runs case by case, so nothing slips through unchecked.",ask:"Move every requirement's cases through review and dry-run approval without missing any.",req:["Work through requirements in order","Approve each case's dry run","Report cases that cannot be approved"],mods:[["Scenario review",["Given / When / Then read against the requirement","Ambiguous steps sent back"]],["Dry runs",["Approved case by case","Progress tracked per requirement"]],["Exceptions",["Cases that can't be approved listed","Shared with the team at the end"]]],q:["BDD","Systematic","Exceptions reported"]},
+ {s:"pdf-audiobook",t:"PDF Audiobook",sub:"An offline Android app that turns PDFs into audiobooks.",cat:"Side project",y:2026,m:"phone",client:"Personal",role:"Built & tested (AI-assisted)",tags:["Android","Offline TTS","Multilingual"],stack:["Android","bundled TTS voices","English · Hindi · Bangla","red and black UI"],stats:[["3","languages"],["0","setup steps"],["100%","offline"]],over:"Install it, open a PDF, get an audiobook. No voice packs to download, no account, no network.",ask:"A reader that works on any phone with nothing else installed.",req:["Read the PDF at run time","Convert it to an audio file in the background","Bundle every voice inside the app"],mods:[["Languages",["English and Hindi first","Bangla added after","First Bangla voice replaced after testing"]],["Zero setup",["No system TTS data needed","Works in airplane mode"]],["Testing next",["A more natural Bangladeshi voice","Long PDFs and odd layouts"]]],q:["AI-assisted build","Offline","Tested by me"]},
+ {s:"drivetone",t:"Drivetone",sub:"Hi-res lossless music streamed from your own Google Drive.",cat:"Side project",y:2026,m:"wave",client:"Personal",role:"Built & tested (AI-assisted)",tags:["Android","PWA","Audio"],stack:["Android + ffmpeg-kit","Google Drive","browser PWA port","10-band EQ"],stats:[["Hi-res","lossless"],["10","EQ bands"],["2","platforms"]],over:"A music player for people who keep their lossless library in Google Drive.",ask:"Stream lossless files from Drive with a player that respects the audio.",req:["Bit-perfect playback on Android","Waveform seek bar","Tidal-style quality tiers"],mods:[["Android",["ffmpeg-kit decoding","Quality tiers per track"]],["Browser port",["Library indexing, playlists, history","EQ, ReplayGain and spectrum view","Cue and lyric sidecars"]],["Scoped out on web",["Exclusive DAC output","Bluetooth codec detection","Widgets and Android Auto"]]],q:["AI-assisted build","Audio-first","Two platforms"]},
+ {s:"app-firewall",t:"Per-App Firewall",sub:"Decide which Android apps may use mobile data, Wi-Fi, both or neither.",cat:"Side project",y:2026,m:"shield",client:"Personal",role:"Built & tested (AI-assisted)",tags:["Android","Privacy","Networking"],stack:["Android VpnService","offline only","traffic log","black, red and purple UI"],stats:[["4","modes per app"],["1 tap","apply to all"],["0","servers"]],over:"A local VPN that blocks background traffic per app and logs which app connected, when and to which IP.",ask:"Full control over which apps reach the internet, without sending data anywhere.",req:["Mobile data only, Wi-Fi only, both or none","Filter apps by mode","New apps appear automatically"],mods:[["Rules",["Four modes per app","Master switch for all apps"]],["Visibility",["Which app went online","When, and to which IP"]],["QA pass",["Reviewed as a senior QA before first build","Fast scroll through long app lists"]]],q:["AI-assisted build","Offline","Privacy"]},
+ {s:"sketchly-studio",t:"Sketchly Studio",sub:"A desktop studio for hand-drawn whiteboard animations.",cat:"Tools",y:2026,m:"canvas",client:"Personal",role:"Built & tested (AI-assisted)",tags:["Electron","Animation","Security review"],stack:["Electron","Openverse","Wikimedia Commons","Iconify"],stats:[["3","open asset sources"],["1.2.1","current version"],["2","run modes"]],over:"Explainer videos in a hand-drawn style, built from openly licensed images and icons.",ask:"A full whiteboard-animation tool that runs safely on Windows.",req:["Match the features of a commercial tool","Review it for unwanted access","Run with Smart App Control left on"],mods:[["Feature gaps",["Compared with an industry tool","Missing features added in 1.2.0"]],["Security",["Checked for ways in","Fixes applied before release"]],["Runs anywhere",["Browser mode added in 1.2.1","No need to switch off OS protection"]]],q:["AI-assisted build","Reviewed","Cross-mode"]},
+ {s:"code-to-video",t:"Code-to-Video Renderer",sub:"Paste scene code, get a 1080p video, rendered locally on the GPU.",cat:"Tools",y:2026,m:"film",client:"Personal",role:"Built & tested (AI-assisted)",tags:["Desktop","Rendering","Python"],stack:["Windows desktop app","Python scene code","GPU rendering","1080p · 60 fps"],stats:[["1080p","max output"],["5 min","max length"],["60","fps"]],over:"Writing scene code is far cheaper than generating video, so this app renders AI-written scene code into video on my own machine.",ask:"Paste code, set a length, get a clean video.",req:["Length set in the app, up to five minutes","No prompt text burned into the video","Realistic 3D with generated audio"],mods:[["Length control",["Set in the app","Scene code written to match"]],["Realism",["First 3D pass judged not realistic","Engine reworked after review"]],["Test scenes",["A bird over a plain","A bird over an aeroplane"]]],q:["AI-assisted build","GPU","Clean output"]},
+ {s:"offline-ai-stack",t:"Offline AI Office Stack",sub:"A private assistant for Excel, Word and slide work that never leaves the PC.",cat:"Tools",y:2026,m:"chip",client:"Personal",role:"Setup & evaluation",tags:["Docker","Local LLM","Automation"],stack:["Docker Desktop","Ollama","Open WebUI","qwen3-vl:4b"],stats:[["4B","parameter model"],["1","model for text + vision"],["0","bytes sent out"]],over:"A containerised local assistant on Windows 11 for everyday office automation, with nothing leaving the machine.",ask:"Fully offline help with spreadsheets and documents on an ordinary PC.",req:["Fully offline on Windows 11","One small model under five billion parameters","Chat, tool calling and image reading in one"],mods:[["Stack",["Ollama and Open WebUI in Docker","One vision-capable model for everything"]],["Use cases",["Merging Excel files","Reading tables from images into Excel","Word and slides generated from Excel"]]],q:["Private","Offline","Small model"]}
+];
+
+const TOOLS = [
+ ["Cypress","E2E, BDD and visual regression in JavaScript.","Daily","case"],
+ ["Selenium + Python","Frameworks and reusable libraries. Passed the LinkedIn Selenium assessment.","Daily","api"],
+ ["Salesforce testing","Functional checks on Salesforce apps.","Often","case"],
+ ["No-code / low-code automation","Faster coverage where scripting is overkill.","Often","loop"],
+ ["Android & PC apps","Mobile and desktop application testing.","Daily","phone"],
+ ["Agile","Sprint testing alongside dev and product.","Daily","bdd"],
+ ["GitHub Actions","Suites wired into CI/CD pipelines.","Daily","loop"],
+ ["Apache JMeter","Load, scalability and reliability tests.","Often","wave"],
+ ["Postman","RESTful API functional and performance checks.","Often","api"],
+ ["Python","Automation and test tooling.","Daily","chip"],
+ ["MySQL","Data checks behind the UI.","Often","grid"],
+ ["LLM output evaluation","Benchmarking AI outputs across input types.","Daily","grid"],
+ ["Test case design","Positive, negative and edge points, then numbered steps.","Daily","case"],
+ ["BDD & Gherkin","Given / When / Then read against the requirement.","Daily","bdd"],
+ ["Traceability","From recordings and RFPs down to the backlog.","Daily","trace"],
+ ["Black-box testing","Functional and UI checks by role.","Daily","box"],
+ ["Regression & parity","Same behaviour after every change or move.","Daily","loop"],
+ ["Localization","Multi-language checks, including Japanese.","Daily","lang"],
+ ["Jira","Bugs, sprints and boards.","Daily","bug"],
+ ["Redmine","Issue and requirement tracking.","Often","bug"],
+ ["Excel test artifacts","Workbooks, cover pages, version history.","Daily","grid"],
+ ["Benchmark scoring","Rubrics with an audit trail.","Often","grid"],
+ ["Local LLMs","Ollama and LM Studio.","Side projects","chip"],
+ ["Docker","Containerised local stacks.","Side projects","box"],
+ ["Android Studio","Building and testing my own apps.","Side projects","phone"],
+ ["PowerShell + ffmpeg","Batch audio workflows.","Side projects","wave"]
+];
+
+const MISSIONS = [
+ {k:"Functional QA",d:"End-to-end manual testing of web, PC, Android and Salesforce apps: test strategy, risk-based plans, execution and clear bug reports.",tags:["Test strategy","Regression","Exploratory","Jira","Salesforce"],cases:["requirements-platform-qa","desktop-web-parity","japanese-localization"]},
+ {k:"Automation & CI/CD",d:"Selenium and Cypress frameworks with reusable libraries, BDD scenarios, and suites that run in GitHub Actions on every change.",tags:["Cypress","Selenium","Python","GitHub Actions"],cases:["cypress-cicd","gherkin-dry-run","ai-suite-benchmark"]},
+ {k:"Performance & API",d:"JMeter performance tests in the pipeline and REST API checks in Postman, so speed and contracts are tested as often as features.",tags:["JMeter","Postman","REST","Load"],cases:["jmeter-cicd","cypress-cicd","ai-suite-benchmark"]},
+ {k:"AI product QA",d:"Benchmarking LLM outputs, tracing generated requirements back to the source, and localization and parity checks.",tags:["LLM evaluation","Traceability","Benchmarks","Japanese"],cases:["ai-suite-benchmark","audio-backlog-traceability","japanese-localization"]}
+];
+
+const $ = (q, r=document) => r.querySelector(q);
+const $$ = (q, r=document) => [...r.querySelectorAll(q)];
+const pad = n => String(n).padStart(2,"0");
+const bySlug = s => CASES.find(c => c.s === s);
+
+/* ---------- thumbnails ---------- */
+function thumb(m, i){
+  const dark = i % 2 === 1;
+  const bg = dark ? "#0e1116" : "#f3efe6", fg = dark ? "#eef0f3" : "#16130f", ln = dark ? "#2a323e" : "#d8d0c1", pn = dark ? "#171c24" : "#fffcf6";
+  const R = "#e3361f", G = "#2fbf71";
+  let b = "";
+  if(m==="sheet"){ for(let r=0;r<6;r++)for(let c=0;c<6;c++){const f=(r*7+c*3+i)%9===0?R:(r*5+c)%7===0?G:pn;b+=`<rect x="${40+c*40}" y="${30+r*24}" width="36" height="20" rx="2" fill="${f}" stroke="${ln}"/>`;} b+=`<rect x="40" y="30" width="236" height="20" fill="${fg}"/>`; }
+  if(m==="doc"){ b+=`<rect x="90" y="20" width="140" height="170" rx="6" fill="${pn}" stroke="${fg}" stroke-width="2"/><rect x="90" y="20" width="140" height="26" rx="6" fill="${R}"/>`; for(let k=0;k<5;k++){b+=`<rect x="104" y="${62+k*24}" width="12" height="12" rx="2" fill="${k===3?R:"none"}" stroke="${fg}" stroke-width="2"/><rect x="124" y="${65+k*24}" width="${60+(k*17)%40}" height="6" rx="3" fill="${ln}"/>`; if(k!==3)b+=`<path d="M106 ${68+k*24}l3 3 5-6" stroke="${G}" stroke-width="2.5" fill="none"/>`;} }
+  if(m==="wave"){ for(let k=0;k<40;k++){const h=10+Math.abs(Math.sin(k*.55+i)*60)+((k*13)%17);b+=`<rect x="${30+k*6.5}" y="${100-h/2}" width="4" height="${h}" rx="2" fill="${k<24?R:fg}"/>`;} b+=`<path d="M186 30v140" stroke="${G}" stroke-width="2"/>`; }
+  if(m==="jp"||m==="lang"){ b+=`<rect x="40" y="40" width="110" height="120" rx="10" fill="${pn}" stroke="${fg}" stroke-width="2"/><text x="95" y="122" text-anchor="middle" font-size="64" font-weight="800" fill="${fg}">${m==="jp"?"品":"あ"}</text><rect x="170" y="40" width="110" height="120" rx="10" fill="${fg}"/><text x="225" y="122" text-anchor="middle" font-size="64" font-weight="800" fill="${bg}">${m==="jp"?"品":"A"}</text><path d="M150 100h20" stroke="${R}" stroke-width="4"/><circle cx="275" cy="45" r="14" fill="${G}"/><path d="M268 45l5 5 9-10" stroke="#fff" stroke-width="3" fill="none"/>`; }
+  if(m==="terminal"){ b+=`<rect x="30" y="26" width="260" height="150" rx="10" fill="#171c24" stroke="#2a323e"/>`; ["Feature: Sign in","  Scenario: valid user","    Given I am on login","    When I submit","    Then I see my dashboard"].forEach((t,k)=>{b+=`<text x="46" y="${58+k*22}" font-family="JetBrains Mono,monospace" font-size="12" fill="${k===0?G:k===4?"#ff8a78":"#98a1b0"}">${t}</text>`;}); }
+  if(m==="phone"){ b+=`<rect x="118" y="14" width="84" height="172" rx="14" fill="${fg}"/><rect x="124" y="24" width="72" height="150" rx="8" fill="${dark?"#0b0e13":"#fffcf6"}"/><rect x="132" y="36" width="56" height="70" rx="4" fill="${R}"/><path d="M152 60v24l18-12z" fill="#fff"/>`; for(let k=0;k<12;k++){const h=6+((k*7+3)%14);b+=`<rect x="${134+k*4.6}" y="${140-h/2}" width="2.6" height="${h}" fill="${fg}"/>`;} b+=`<rect x="40" y="60" width="54" height="70" rx="3" fill="${pn}" stroke="${fg}" stroke-width="2"/><text x="67" y="104" text-anchor="middle" font-size="16" font-weight="900" fill="${R}">PDF</text><path d="M98 95h14" stroke="${fg}" stroke-width="3"/>`; }
+  if(m==="shield"){ b+=`<path d="M160 20l70 26v50c0 44-32 74-70 88-38-14-70-44-70-88V46z" fill="${pn}" stroke="${fg}" stroke-width="3"/>`; for(let k=0;k<4;k++){const on=k%2===0;b+=`<rect x="118" y="${58+k*28}" width="40" height="18" rx="9" fill="${on?G:R}"/><circle cx="${on?149:127}" cy="${67+k*28}" r="6" fill="#fff"/><rect x="166" y="${63+k*28}" width="40" height="8" rx="4" fill="${ln}"/>`;} }
+  if(m==="canvas"){ b+=`<rect x="30" y="24" width="260" height="152" rx="8" fill="#fffcf6" stroke="${fg}" stroke-width="2"/><path d="M60 140c30-70 60-70 90-20s60 40 90-50" fill="none" stroke="#16130f" stroke-width="4" stroke-linecap="round"/><circle cx="240" cy="70" r="16" fill="${R}"/><path d="M232 74l30 34" stroke="#16130f" stroke-width="10" stroke-linecap="round"/><path d="M228 70l6 8" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`; }
+  if(m==="film"){ b+=`<rect x="20" y="40" width="280" height="120" fill="${fg}"/>`; for(let k=0;k<14;k++){b+=`<rect x="${26+k*20}" y="46" width="10" height="8" fill="${bg}"/><rect x="${26+k*20}" y="146" width="10" height="8" fill="${bg}"/>`;} for(let k=0;k<4;k++){b+=`<rect x="${30+k*68}" y="62" width="60" height="76" fill="${k===1?R:k===2?G:pn}"/>`;} b+=`<path d="M108 88q12-10 24 0q-12 6-24 0z" fill="#16130f"/>`; }
+  if(m==="pipe"){ ["Build","E2E","BDD","Visual","Report"].forEach((t,k)=>{const x=22+k*58;b+=`<rect x="${x}" y="78" width="50" height="44" rx="8" fill="${k===3?R:G}"/><text x="${x+25}" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t}</text>`; if(k<4)b+=`<path d="M${x+50} 100h8" stroke="${fg}" stroke-width="3"/>`;}); b+=`<text x="22" y="56" font-family="JetBrains Mono,monospace" font-size="13" fill="${fg}">on: push</text><rect x="22" y="146" width="276" height="10" rx="5" fill="${ln}"/><rect x="22" y="146" width="210" height="10" rx="5" fill="${G}"/>`; }
+  if(m==="load"){ b+=`<path d="M30 170H300M30 170V30" stroke="${ln}" stroke-width="2"/>`; let d="M30 160"; for(let k=0;k<=27;k++){const x=30+k*10;const y=160-Math.min(110,k*k*0.9)+((k*37)%11);d+=` L${x} ${y}`;} b+=`<path d="${d}" fill="none" stroke="${fg}" stroke-width="3"/><path d="M30 120H300" stroke="${R}" stroke-width="2" stroke-dasharray="6 5"/><text x="296" y="112" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11" fill="${R}">baseline</text>`; for(let k=0;k<6;k++)b+=`<circle cx="${50+k*12}" cy="186" r="5" fill="${G}"/>`; }
+  if(m==="chip"){ b+=`<rect x="110" y="50" width="100" height="100" rx="10" fill="${fg}"/><rect x="128" y="68" width="64" height="64" rx="6" fill="${R}"/><text x="160" y="108" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="600" fill="#fff">4B</text>`; for(let k=0;k<5;k++){const p=62+k*19;b+=`<path d="M${p} 50v-18M${p} 150v18" stroke="${fg}" stroke-width="4" transform="translate(56 0)"/><path d="M110 ${p+0}h-18M210 ${p}h18" stroke="${k===2?G:fg}" stroke-width="4"/>`;} }
+  return `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" font-family="Archivo,sans-serif" aria-hidden="true"><rect width="320" height="200" fill="${bg}"/>${b}</svg>`;
+}
+
+const icon = k => {
+  const p = {case:'<path d="M6 6h12v14H6z M9 10h6M9 14h4" />',bdd:'<path d="M4 7h16M4 12h10M4 17h13"/>',trace:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 7c8 0 2 10 8 10"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4M12 12v8"/>',loop:'<path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5M18 3v4h-4M6 21v-4h4"/>',lang:'<path d="M4 6h10M9 4v2M6 6c1 5 5 8 8 9M12 6c-1 5-4 8-8 9M14 20l4-9 4 9M15.5 17h5"/>',api:'<path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/>',bug:'<ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V3M7 10H3M17 10h4M7 16H3M17 16h4"/>',grid:'<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/>',chip:'<path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>'}[k];
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2fbf71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+};
+
+const card = (c) => { const i = CASES.indexOf(c); return `<a class="card" href="#case-${c.s}">${thumb(c.m,i)}<div class="cb"><div class="n">${pad(i+1)}</div><h3>${c.t}</h3><div class="c">${c.cat} · ${c.y}</div></div></a>`; };
+
+/* ---------- index ---------- */
+$("#labRail").innerHTML = CASES.map(card).join("");
+$("#benchRail").innerHTML = TOOLS.map((t,i)=>`<div class="tool"><div class="ic">${icon(t[3])}</div><h3>${t[0]}</h3><p>${t[1]}</p><div class="st"><span>${pad(i+1)}</span><b>${t[2]}</b></div></div>`).join("");
+$$("[data-rail]").forEach(b => b.addEventListener("click", () => { const r = document.getElementById(b.dataset.rail); r.scrollBy({left: +b.dataset.d * r.clientWidth * .8, behavior:"smooth"}); }));
+$$(".rail").forEach(r => r.addEventListener("keydown", e => { if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); r.scrollBy({left:(e.key==="ArrowRight"?1:-1)*300,behavior:"smooth"}); } }));
+
+let mSel = 0, chosen = null;
+function drawMissions(){
+  $("#mTabs").innerHTML = MISSIONS.map((m,i)=>`<button role="tab" id="mt${i}" aria-selected="${i===mSel}" aria-controls="mPanel" tabindex="${i===mSel?0:-1}" data-m="${i}"><span>${pad(i+1)}</span>${m.k}</button>`).join("");
+  const m = MISSIONS[mSel];
+  $("#mPanel").setAttribute("aria-labelledby","mt"+mSel);
+  $("#mPanel").innerHTML = `<div class="sel"><span class="dot"></span>Mission ${pad(mSel+1)} selected</div><h3>${m.k}</h3><p>${m.d}</p><div><div class="lab" style="margin-bottom:10px;color:var(--nmuted)">Loadout</div><div class="chips">${m.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div></div><div><div class="lab" style="margin-bottom:10px;color:var(--nmuted)">Cases with it</div><div class="mini">${m.cases.map(s=>{const c=bySlug(s);return `<a href="#case-${s}">${thumb(c.m,CASES.indexOf(c))}${c.t}</a>`;}).join("")}</div></div><div><button class="btn" type="button" id="mGo">Choose this mission</button></div>`;
+  $("#mGo").addEventListener("click", () => { chosen = mSel; location.hash = "contact"; });
+}
+$("#mTabs").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if(!b) return; mSel = +b.dataset.m; drawMissions(); $("#mt"+mSel).focus(); });
+$("#mTabs").addEventListener("keydown", e => { if(!["ArrowDown","ArrowUp"].includes(e.key)) return; e.preventDefault(); mSel = (mSel + (e.key==="ArrowDown"?1:3)) % 4; drawMissions(); $("#mt"+mSel).focus(); });
+drawMissions();
+
+/* ---------- work ---------- */
+$("#lsOut").innerHTML = CASES.map((c,i)=>`<div><span class="d">${pad(i+1)}</span> ${c.s}/</div>`).join("") + `<div class="p">${CASES.length} cases</div>`;
+const CATS = ["All", ...new Set(CASES.map(c=>c.cat))];
+let cat = "All";
+function drawWork(){
+  $("#filters").innerHTML = CATS.map(k=>`<button type="button" data-cat="${k}" aria-pressed="${k===cat}">${k}</button>`).join("") + `<span class="count" aria-live="polite"></span>`;
+  const list = CASES.filter(c => cat==="All" || c.cat===cat);
+  $("#workGrid").innerHTML = list.map(card).join("");
+  $("#filters .count").textContent = list.length + " shown";
+}
+$("#filters").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if(!b) return; cat = b.dataset.cat; drawWork(); $(`[data-cat="${cat}"]`).focus(); });
+drawWork();
+
+/* ---------- case ---------- */
+function drawCase(c){
+  const i = CASES.indexOf(c), nx = CASES[(i+1)%CASES.length];
+  $("#caseView").innerHTML = `
+  <section class="band"><div class="wrap">
+    <a class="back" href="#work">← All work</a>
+    <div class="chero" style="margin-top:14px">
+      <div><div class="lab"><b>${pad(i+1)}</b> ${c.cat} · ${c.y}</div><h1 class="big" style="font-weight:900">${c.t}</h1><p class="subt">${c.sub}</p>
+        <div class="cstats">${c.stats.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div></div>
+      <div><div class="cimg">${thumb(c.m,i)}</div><div class="term" style="margin-top:14px"><span class="d">$ cat stack.txt</span>${c.stack.map(s=>`<div><span class="p">›</span> ${s}</div>`).join("")}</div></div>
+    </div></div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="lab"><b>01</b> Overview</div>
+    <div class="over"><div><h2 style="margin-bottom:18px">What it is.</h2><p>${c.over}</p><div class="chips" style="margin-top:18px">${c.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div>${c.repo?`<a class="btn" style="margin-top:20px" href="${c.repo}" target="_blank" rel="noopener">View repo on GitHub ↗</a>`:""}</div>
+      <dl class="facts"><dt>Client</dt><dd>${c.client}</dd>${c.repo?`<dt>Code</dt><dd><a href="${c.repo}" target="_blank" rel="noopener">${c.repo.replace("https://","")}</a></dd>`:""}<dt>Role</dt><dd>${c.role}</dd><dt>Location</dt><dd>Dhaka, Bangladesh</dd><dt>Year</dt><dd>${c.y}</dd><dt>Type</dt><dd>${c.cat}</dd></dl></div>
+  </div></section>
+  <section class="band specband"><div class="wrap spec2">
+    <div><div class="lab"><b>02</b> The spec</div><h2>What was asked.</h2><p style="margin-top:16px;font-size:18px">${c.ask}</p></div>
+    <ul class="reqs">${c.req.map((r,k)=>`<li><b>REQ-${pad(k+1)}</b><span>${r}</span></li>`).join("")}</ul>
+  </div></section>
+  <section class="band testband"><div class="wrap">
+    <div class="lab"><b>03</b> The test</div><h2>How it was checked.</h2>
+    <div class="mods">${c.mods.map((m,k)=>`<div class="mod"><div class="n">${pad(k+1)} / ${pad(c.mods.length)}</div><h3>${m[0]}</h3><ul>${m[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="qrow"><span class="lab" style="margin:0 8px 0 0">Built-in quality</span>${c.q.map(t=>`<span class="chip">✓ ${t}</span>`).join("")}</div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <div class="lab"><b>04</b> Next on the bench</div>
+    <div class="next"><div><h2>Next case.</h2><p style="color:var(--sub);margin-top:12px">Or go back to everything in the lab.</p><a class="btn ghost" href="#lab">← Back to the lab</a></div><div style="max-width:420px">${card(nx)}</div></div>
+  </div></section>`;
+  document.title = c.t + " · Nahid Hossain";
+}
+
+/* ---------- contact ---------- */
+const guide = () => `${chosen!==null ? "Mission: " + MISSIONS[chosen].k + "\n\n" : ""}// Your company or team:\n\n// The role you see me in:\n\n// On-site in Dhaka, remote, or hybrid:\n`;
+function drawCards(){
+  $("#mCards").innerHTML = MISSIONS.map((m,i)=>`<button type="button" class="mcard" data-c="${i}" aria-pressed="${i===chosen}"><span class="n">${pad(i+1)}</span><h3>${m.k}</h3><p>${m.d}</p><div class="chips">${m.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div></button>`).join("");
+}
+$("#mCards").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if(!b) return;
+  chosen = +b.dataset.c; drawCards();
+  const ta = $("#fMsg"), first = "Mission: " + MISSIONS[chosen].k;
+  ta.value = /^Mission: .*/.test(ta.value) ? ta.value.replace(/^Mission: .*/, first) : first + "\n\n" + ta.value;
+  $(`[data-c="${chosen}"]`).focus();
+});
+$("#fMsg").value = guide();
+$("#cf").addEventListener("submit", e => {
+  e.preventDefault();
+  if($("#fHp").value) return;
+  const n = $("#fName").value.trim(), m = $("#fMail").value.trim(), t = $("#fMsg").value.trim();
+  const err = !n ? "Please add your name." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) ? "Please add a valid email." : t.length < 20 ? "Please write a little more." : "";
+  $("#fErr").textContent = err;
+  if(err){ $("#fOut").classList.remove("on"); return; }
+  const body = `Hi Nahid,\n\n${t}\n\n— ${n} (${m})`;
+  const showCopy = failed => {
+    $("#fPre").textContent = body;
+    $("#fOutT").textContent = failed ? "Couldn't send right now." : "Your message is ready.";
+    if(ME.email){ const a = $("#fMailto"); a.href = "mailto:" + ME.email + "?subject=" + encodeURIComponent("Portfolio message from " + n) + "&body=" + encodeURIComponent(body); a.hidden = false; }
+    $("#fOut").classList.add("on");
+  };
+  $("#fSent").classList.remove("on");
+  if(!ME.formKey && !ME.inboxUrl){ showCopy(false); return; }
+  const btn = $("#fSend"); btn.disabled = true; btn.textContent = "Sending…";
+  const mission = chosen !== null ? MISSIONS[chosen].k : "none";
+  const post = (url, data) => fetch(url, {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body: JSON.stringify(data)}).then(r => r.json()).then(j => { if(!j.success) throw new Error("rejected"); });
+  const jobs = [];
+  if(ME.formKey) jobs.push(post("https://api.web3forms.com/submit", {access_key: ME.formKey, subject: "Portfolio message from " + n, from_name: "Portfolio site", name: n, email: m, message: t, mission}));
+  if(ME.inboxUrl) jobs.push(post(ME.inboxUrl, {name: n, email: m, message: t, mission, botcheck: $("#fHp").value}));
+  Promise.allSettled(jobs).then(res => {
+    if(res.some(r => r.status === "fulfilled")){ $("#fOut").classList.remove("on"); $("#fSent").classList.add("on"); $("#cf").reset(); $("#fMsg").value = guide(); }
+    else showCopy(true);
+  }).finally(() => { btn.disabled = false; btn.textContent = "Send message"; });
+});
+if(ME.formKey || ME.inboxUrl) $("#fSend").textContent = "Send message";
+$("#fCopy").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText($("#fPre").textContent); $("#fCopy").textContent = "Copied"; }
+  catch(_){ const r = document.createRange(); r.selectNodeContents($("#fPre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#fCopy").textContent = "Selected, press Ctrl+C"; }
+  setTimeout(()=>{ $("#fCopy").textContent = "Copy message"; }, 2200);
+});
+
+/* ---------- personal details ---------- */
+if(ME.email){ $$(".em").forEach(el => el.textContent = ME.email); ["#finEmail","#infoMail","#footMail"].forEach(q => { const el = $(q); if(el) el.hidden = false; }); $("#outMail").textContent = " or email " + ME.email; }
+if(ME.phone){ $$(".ph").forEach(el => el.textContent = ME.phone); if($("#infoPhone")) $("#infoPhone").hidden = false; }
+if(ME.open){ $("#openTag").innerHTML = '<span class="dot"></span>Open to new roles'; $("#termStatus").textContent = "open to new roles"; }
+
+/* ---------- router ---------- */
+const INDEX_SECS = ["lab","bench","about","record","missions","hello"];
+function route(){
+  const h = location.hash.slice(1);
+  let view = "index";
+  if(h==="work") view = "work";
+  else if(h==="contact") view = "contact";
+  else if(h.startsWith("case-") && bySlug(h.slice(5))) view = "case";
+  $$("[data-view]").forEach(v => v.hidden = v.dataset.view !== view);
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", false));
+  const nv = view==="case" ? "work" : view;
+  const na = $(`[data-nav="${nv}"]`); if(na) na.setAttribute("aria-current","page");
+  document.title = "Nahid Hossain QA";
+  if(view==="case") drawCase(bySlug(h.slice(5)));
+  if(view==="contact"){ drawCards(); if(!$("#fMsg").value.startsWith("Mission:") && chosen!==null) $("#fMsg").value = guide(); }
+  if(view==="index" && INDEX_SECS.includes(h)){ requestAnimationFrame(()=>document.getElementById(h).scrollIntoView()); }
+  else window.scrollTo(0,0);
+  onScroll();
+}
+addEventListener("hashchange", route);
+
+/* ---------- header bits ---------- */
+const fmt = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit"});
+const tick = () => { $("#clock").textContent = fmt.format(new Date()); };
+tick(); setInterval(tick, 15000);
+
+function onScroll(){
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? Math.min(100, Math.round(scrollY / max * 100)) : 0;
+  $("#pct").textContent = p + "%";
+  $("#bar").style.width = p + "%";
+}
+addEventListener("scroll", onScroll, {passive:true});
+
+const dotObs = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ $$(".dots a").forEach(a => a.classList.toggle("on", a.dataset.sec === e.target.id)); } }); }, {rootMargin:"-45% 0px -50% 0px"});
+INDEX_SECS.forEach(id => dotObs.observe(document.getElementById(id)));
+$$(".dots a, a[href='#lab']").forEach(a => a.addEventListener("click", e => { const id = a.getAttribute("href").slice(1); if(location.hash.slice(1)===id){ e.preventDefault(); document.getElementById(id).scrollIntoView(); } }));
+
+$("#toTop").addEventListener("click", e => { e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); });
+$("#skiplink").addEventListener("click", e => { e.preventDefault(); const m = $("#main"); m.setAttribute("tabindex","-1"); m.focus(); });
+
+/* Spec / Test theme toggle */
+const root = document.documentElement;
+function setTheme(t){ root.dataset.theme = t; $("#tSpec").setAttribute("aria-pressed", t==="light"); $("#tTest").setAttribute("aria-pressed", t==="dark"); try{ localStorage.setItem("nh-theme", t); }catch(_){} }
+$("#tSpec").addEventListener("click", () => setTheme("light"));
+$("#tTest").addEventListener("click", () => setTheme("dark"));
+let saved = null; try{ saved = localStorage.getItem("nh-theme"); }catch(_){}
+const initial = saved || root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("#tSpec").setAttribute("aria-pressed", initial==="light"); $("#tTest").setAttribute("aria-pressed", initial==="dark");
+if(saved) root.dataset.theme = saved;
+
+/* ---------- scroll story ---------- */
+const story = $("#story"), hero = $("#story .hero");
+const sIl = $(".side.spec .illo"), tIl = $(".side.test .illo"), sBig = $(".side.spec .big"), tBig = $(".side.test .big");
+const seam = $(".seam"), intro = $(".intro"), chr = $("#char"), c2 = $(".cap.c2"), c3 = $(".cap.c3"), ctag = $("#ctag"), skipS = $("#skipStory");
+const lensC = $("#lensC"), lensG = $("#lensG"), lr = $("#lensRing"), ls = $("#lensShine"), h1p = $("#lensH1"), h2p = $("#lensH2");
+const cl = v => Math.min(1, Math.max(0, v));
+const seg = (p, a, b) => cl((p - a) / (b - a));
+const ease = t => 1 - (1 - t) ** 3;
+const animOK = () => matchMedia("(min-width:761px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function lensAt(x, y){
+  lensC.setAttribute("cx", x); lensC.setAttribute("cy", y);
+  lr.setAttribute("cx", x); lr.setAttribute("cy", y); ls.setAttribute("cx", x); ls.setAttribute("cy", y);
+  const d = `M${x + 56} ${y + 56}L${x + 112} ${y + 112}`;
+  h1p.setAttribute("d", d); h2p.setAttribute("d", `M${x + 62} ${y + 62}L${x + 108} ${y + 108}`);
+}
+function applyStory(p){
+  const out = seg(p, 0, .4);
+  sIl.style.transform = `translateX(${-out * 38}%)`; tIl.style.transform = `translateX(${out * 38}%)`;
+  sIl.style.opacity = tIl.style.opacity = String(1 - out * .55);
+  sBig.style.opacity = tBig.style.opacity = String(1 - seg(p, .04, .26));
+  const sf = 1 - seg(p, 0, .14);
+  seam.style.opacity = String(sf); seam.style.pointerEvents = sf < .2 ? "none" : "";
+  intro.style.opacity = String(1 - seg(p, 0, .12));
+  chr.style.transform = `translate(-50%, ${(1 - ease(seg(p, .1, .5))) * 110}%)`;
+  c2.style.opacity = String(seg(p, .3, .4) * (1 - seg(p, .6, .68)));
+  c3.style.opacity = String(seg(p, .68, .78));
+  ctag.style.opacity = String(seg(p, .74, .84));
+  const t1 = seg(p, .52, .82), t2 = ease(seg(p, .82, .97));
+  lensG.setAttribute("opacity", String(seg(p, .48, .56)));
+  const x1 = 70 + t1 * 260, y1 = 300 - Math.sin(t1 * Math.PI) * 110;
+  lensAt(x1 + (262 - x1) * t2, y1 + (398 - y1) * t2);
+  skipS.style.opacity = String(1 - seg(p, .9, 1));
+}
+function finalStory(){
+  [sIl, tIl, sBig, tBig, seam, intro, chr, c2, c3, ctag, skipS].forEach(el => { el.style.transform = ""; el.style.opacity = ""; });
+  lensG.setAttribute("opacity", "1"); lensAt(262, 398);
+}
+function onStory(){
+  document.documentElement.style.setProperty("--hh", $(".top").offsetHeight + "px");
+  if(!animOK()){ finalStory(); if(!matchMedia("(max-width:760px)").matches){ applyStory(1); } return; }
+  const total = story.offsetHeight - hero.offsetHeight;
+  const p = total > 0 ? cl(-story.getBoundingClientRect().top / total) : 1;
+  applyStory(p);
+}
+addEventListener("scroll", onStory, {passive:true});
+addEventListener("resize", onStory);
+skipS.addEventListener("click", e => { e.preventDefault(); document.getElementById("lab").scrollIntoView(); });
+onStory();
+
+route();
+}
+</script>
+</body>
+</html>
